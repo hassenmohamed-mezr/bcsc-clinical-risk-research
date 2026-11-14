@@ -420,7 +420,8 @@ def build_report(rows: list[dict[str, Any]], cases: list[dict[str, Any]], elapse
     )
     lines.append(
         "3. Weighted average adherence: recomputed averages matched returned values within tolerance "
-        f"(max difference {max_weighted_diff:.3e}); default weights are all 1.0."
+        f"(max difference {max_weighted_diff:.3e}); weights are read from SUPMT_CONFIG.MODEL_WEIGHTS "
+        f"({', '.join(f'{k}={v}' for k, v in SUPMT_CONFIG.MODEL_WEIGHTS.items())})."
     )
     lines.append(
         f"4. Reference ranges: {deviations} of {len(accepted_rows)} accepted cases fell outside the approximate "

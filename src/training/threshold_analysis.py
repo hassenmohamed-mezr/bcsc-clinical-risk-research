@@ -1,10 +1,10 @@
 """Descriptive threshold-sensitivity analysis on the Validation split.
 
 This is a **development-only** supplement. It never selects a threshold: the
-approved primary comparison remains the fixed ``t = 0.5`` rule. The grid below
-is pre-specified before looking at results and is reported for every model at
-every threshold so no single operating point is presented as optimised or
-unbiased.
+fixed ``t = 0.5`` rule is a reference point only, not a clinically approved
+operating threshold. The grid below is pre-specified before looking at results
+and is reported for every model at every threshold so no single operating point
+is presented as optimised or unbiased.
 
 Usage
 -----
@@ -75,7 +75,7 @@ def main() -> None:
                     "model": model,
                     "display_name": MODEL_SPECS[model].display_name,
                     "threshold": threshold,
-                    "is_primary_threshold": threshold == DEFAULT_THRESHOLD,
+                    "is_reference_threshold": threshold == DEFAULT_THRESHOLD,
                     "recall": metrics["recall"],
                     "specificity": metrics["specificity"],
                     "precision": metrics["precision"],
@@ -85,7 +85,7 @@ def main() -> None:
                     "tn_w": metrics["tn_w"],
                     "fn_w": metrics["fn_w"],
                     "note": (
-                        "primary approved threshold" if threshold == DEFAULT_THRESHOLD
+                        "reference threshold only; not clinically approved" if threshold == DEFAULT_THRESHOLD
                         else "descriptive development analysis only; not used for selection"
                     ),
                 }
@@ -129,7 +129,7 @@ def main() -> None:
         ax.set_ylim(-0.02, 1.02)
     axes[0].legend(fontsize=7, loc="lower left")
     fig.suptitle(
-        "Validation threshold sensitivity (development-only; dashed line = approved t=0.5)"
+        "Validation threshold sensitivity (development-only; dashed line = reference t=0.5, not clinically approved)"
     )
     fig.tight_layout()
     fig.savefig(plots_dir / "threshold_sensitivity_val.png")
@@ -138,7 +138,7 @@ def main() -> None:
     summary = {
         "scope": "descriptive development analysis only",
         "selection": "no threshold is selected or recommended from Validation",
-        "primary_threshold": DEFAULT_THRESHOLD,
+        "reference_threshold": DEFAULT_THRESHOLD,
         "grid": list(THRESHOLDS),
         "table": str(metrics_dir / "threshold_sensitivity_val.csv"),
         "plot": str(plots_dir / "threshold_sensitivity_val.png"),

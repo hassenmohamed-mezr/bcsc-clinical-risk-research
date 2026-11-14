@@ -1,5 +1,7 @@
 # TEST_SET_THRESHOLD_ANALYSIS
 
+> Historical descriptive analysis of the consumed test split. It is not used for threshold selection or model modification.
+
 ## Source
 - Original held-out Test Set: data/04_splits/test.csv
 - Rows: 100,195
@@ -8,7 +10,7 @@
 
 ## Probability sources
 - logistic_regression, gradient_boosting, mlp, random_forest: model.predict_proba on per-model encoded test features
-- weighted_average: current MODEL_WEIGHTS (all 1.0)
+- weighted_average: current MODEL_WEIGHTS (logistic_regression=1.0, gradient_boosting=1.0, mlp=0.0, random_forest=0.0)
 
 ## logistic_regression
 

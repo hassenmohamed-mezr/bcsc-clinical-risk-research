@@ -116,7 +116,7 @@ python test_SUPMT_inference.py
 - Target: `cancer`
 - Weight: `count` (frequency weight, never a feature)
 - Random state: `42`
-- Inference weights: `SUPMT_CONFIG.py` (`MODEL_WEIGHTS`, all `1.0` by default)
+- Inference weights: `SUPMT_CONFIG.py` (`MODEL_WEIGHTS`; currently LR=1.0, GB=1.0, MLP=0.0, RF=0.0)
 
 ## Documentation Index
 

@@ -65,7 +65,7 @@ Each calibrated model returns `predict_proba`; the positive class (`cancer=1`) p
 
 ## Aggregation
 
-Default weights are all `1.0` in `SUPMT_CONFIG.MODEL_WEIGHTS`.
+`SUPMT_CONFIG.MODEL_WEIGHTS` is the single source of truth. The current runtime weights are `logistic_regression=1.0`, `gradient_boosting=1.0`, `mlp=0.0`, and `random_forest=0.0`.
 
 ```python
 weighted_average = sum(predictions[name] * MODEL_WEIGHTS[name]) / sum(MODEL_WEIGHTS.values())

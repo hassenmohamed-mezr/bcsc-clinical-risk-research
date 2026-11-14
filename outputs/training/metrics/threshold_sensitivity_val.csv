@@ -1,4 +1,4 @@
-model,display_name,threshold,is_primary_threshold,recall,specificity,precision,predicted_positive_weight,tp_w,fp_w,tn_w,fn_w,note
+model,display_name,threshold,is_reference_threshold,recall,specificity,precision,predicted_positive_weight,tp_w,fp_w,tn_w,fn_w,note
 logistic_regression,Logistic Regression,0.001,False,1.0,0.0014368030572183494,0.004890548410850695,268886.0,1315.0,267571.0,385.0,0.0,descriptive development analysis only; not used for selection
 logistic_regression,Logistic Regression,0.0025,False,0.9498098859315589,0.1157839346758423,0.005243933159795113,238180.0,1249.0,236931.0,31025.0,66.0,descriptive development analysis only; not used for selection
 logistic_regression,Logistic Regression,0.005,False,0.6045627376425855,0.5684104853035573,0.006827433400319472,116442.0,795.0,115647.0,152309.0,520.0,descriptive development analysis only; not used for selection
@@ -13,7 +13,7 @@ logistic_regression,Logistic Regression,0.15,False,0.0,1.0,,0.0,0.0,0.0,267956.0
 logistic_regression,Logistic Regression,0.2,False,0.0,1.0,,0.0,0.0,0.0,267956.0,1315.0,descriptive development analysis only; not used for selection
 logistic_regression,Logistic Regression,0.3,False,0.0,1.0,,0.0,0.0,0.0,267956.0,1315.0,descriptive development analysis only; not used for selection
 logistic_regression,Logistic Regression,0.4,False,0.0,1.0,,0.0,0.0,0.0,267956.0,1315.0,descriptive development analysis only; not used for selection
-logistic_regression,Logistic Regression,0.5,True,0.0,1.0,,0.0,0.0,0.0,267956.0,1315.0,primary approved threshold
+logistic_regression,Logistic Regression,0.5,True,0.0,1.0,,0.0,0.0,0.0,267956.0,1315.0,reference threshold only; not clinically approved
 random_forest,Random Forest,0.001,False,1.0,0.0,0.004883555971493403,269271.0,1315.0,267956.0,0.0,0.0,descriptive development analysis only; not used for selection
 random_forest,Random Forest,0.0025,False,1.0,0.0,0.004883555971493403,269271.0,1315.0,267956.0,0.0,0.0,descriptive development analysis only; not used for selection
 random_forest,Random Forest,0.005,False,0.22965779467680608,0.7719401692815239,0.004917605679671725,61412.0,302.0,61110.0,206846.0,1013.0,descriptive development analysis only; not used for selection
@@ -28,7 +28,7 @@ random_forest,Random Forest,0.15,False,0.0,1.0,,0.0,0.0,0.0,267956.0,1315.0,desc
 random_forest,Random Forest,0.2,False,0.0,1.0,,0.0,0.0,0.0,267956.0,1315.0,descriptive development analysis only; not used for selection
 random_forest,Random Forest,0.3,False,0.0,1.0,,0.0,0.0,0.0,267956.0,1315.0,descriptive development analysis only; not used for selection
 random_forest,Random Forest,0.4,False,0.0,1.0,,0.0,0.0,0.0,267956.0,1315.0,descriptive development analysis only; not used for selection
-random_forest,Random Forest,0.5,True,0.0,1.0,,0.0,0.0,0.0,267956.0,1315.0,primary approved threshold
+random_forest,Random Forest,0.5,True,0.0,1.0,,0.0,0.0,0.0,267956.0,1315.0,reference threshold only; not clinically approved
 gradient_boosting,Gradient Boosting,0.001,False,1.0,0.002746719610682351,0.004896940808460722,268535.0,1315.0,267220.0,736.0,0.0,descriptive development analysis only; not used for selection
 gradient_boosting,Gradient Boosting,0.0025,False,0.9437262357414449,0.13845556733195002,0.005346902372714856,232097.0,1241.0,230856.0,37100.0,74.0,descriptive development analysis only; not used for selection
 gradient_boosting,Gradient Boosting,0.005,False,0.6106463878326996,0.5549231963456687,0.0066880996801705755,120064.0,803.0,119261.0,148695.0,512.0,descriptive development analysis only; not used for selection
@@ -43,7 +43,7 @@ gradient_boosting,Gradient Boosting,0.15,False,0.0,1.0,,0.0,0.0,0.0,267956.0,131
 gradient_boosting,Gradient Boosting,0.2,False,0.0,1.0,,0.0,0.0,0.0,267956.0,1315.0,descriptive development analysis only; not used for selection
 gradient_boosting,Gradient Boosting,0.3,False,0.0,1.0,,0.0,0.0,0.0,267956.0,1315.0,descriptive development analysis only; not used for selection
 gradient_boosting,Gradient Boosting,0.4,False,0.0,1.0,,0.0,0.0,0.0,267956.0,1315.0,descriptive development analysis only; not used for selection
-gradient_boosting,Gradient Boosting,0.5,True,0.0,1.0,,0.0,0.0,0.0,267956.0,1315.0,primary approved threshold
+gradient_boosting,Gradient Boosting,0.5,True,0.0,1.0,,0.0,0.0,0.0,267956.0,1315.0,reference threshold only; not clinically approved
 mlp,MLP Neural Network,0.001,False,1.0,0.0,0.004883555971493403,269271.0,1315.0,267956.0,0.0,0.0,descriptive development analysis only; not used for selection
 mlp,MLP Neural Network,0.0025,False,1.0,0.0,0.004883555971493403,269271.0,1315.0,267956.0,0.0,0.0,descriptive development analysis only; not used for selection
 mlp,MLP Neural Network,0.005,False,0.4220532319391635,0.7046044873038857,0.00696291463843027,79708.0,555.0,79153.0,188803.0,760.0,descriptive development analysis only; not used for selection
@@ -58,4 +58,4 @@ mlp,MLP Neural Network,0.15,False,0.0007604562737642585,0.999966412396065,0.1,10
 mlp,MLP Neural Network,0.2,False,0.0,0.9999776082640434,0.0,6.0,0.0,6.0,267950.0,1315.0,descriptive development analysis only; not used for selection
 mlp,MLP Neural Network,0.3,False,0.0,0.9999925360880144,0.0,2.0,0.0,2.0,267954.0,1315.0,descriptive development analysis only; not used for selection
 mlp,MLP Neural Network,0.4,False,0.0,0.9999962680440072,0.0,1.0,0.0,1.0,267955.0,1315.0,descriptive development analysis only; not used for selection
-mlp,MLP Neural Network,0.5,True,0.0,0.9999962680440072,0.0,1.0,0.0,1.0,267955.0,1315.0,primary approved threshold
+mlp,MLP Neural Network,0.5,True,0.0,0.9999962680440072,0.0,1.0,0.0,1.0,267955.0,1315.0,reference threshold only; not clinically approved

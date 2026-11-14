@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import SUPMT_CONFIG
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -36,7 +38,17 @@ def main():
     val_prev = float(np.average(y, weights=w))
 
     model_cols = ["logistic_regression", "gradient_boosting", "mlp", "random_forest"]
+    weights = {k: float(SUPMT_CONFIG.MODEL_WEIGHTS[k]) for k in model_cols}
+    weight_sum = sum(weights.values())
+    if weight_sum <= 0:
+        raise ValueError("SUPMT_CONFIG.MODEL_WEIGHTS must have a positive sum")
+    deployed = sum(pivot[k].to_numpy(dtype=float) * weights[k] for k in model_cols) / weight_sum
+
+    # `deployed` is the only runtime candidate. The named ensembles below are
+    # exploratory/historical comparisons, not the runtime configuration.
+    # SUPMT_CONFIG.MODEL_WEIGHTS is the single source of truth.
     ensembles = {
+        "deployed": deployed,
         "all4": pivot[model_cols].mean(axis=1).to_numpy(),
         "lr_gb": pivot[["logistic_regression", "gradient_boosting"]].mean(axis=1).to_numpy(),
         "lr_gb_mlp": pivot[["logistic_regression", "gradient_boosting", "mlp"]].mean(axis=1).to_numpy(),
@@ -47,7 +59,7 @@ def main():
         all_candidates[m] = pivot[m].to_numpy()
     all_candidates.update(ensembles)
 
-    # Reproduction check
+    # Historical reproduction check for the fixed all4/lr_gb candidates.
     all4_roc, all4_pr, _ = (roc_auc_score(y, ensembles["all4"], sample_weight=w),
                            average_precision_score(y, ensembles["all4"], sample_weight=w),
                            None)
@@ -88,7 +100,7 @@ def main():
 
     # Paired bootstrap diffs vs all4
     paired_rows = []
-    for name in ["lr_gb", "lr_gb_mlp", "lr_only"]:
+    for name in ["deployed", "lr_gb", "lr_gb_mlp", "lr_only"]:
         for metric in ["roc_auc", "pr_auc"]:
             lo, hi, med = paired_bootstrap_diff(y, all_candidates[name], all_candidates["all4"], w, metric, n_boot=1000, seed=42)
             paired_rows.append({

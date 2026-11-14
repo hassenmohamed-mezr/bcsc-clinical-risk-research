@@ -68,6 +68,8 @@ def main():
         else:
             rec = "all4"
 
+    # Candidate weight vectors are exploratory definitions. The adopted
+    # runtime weights are read from SUPMT_CONFIG, the single source of truth.
     weight_map = {
         "all4": {"logistic_regression": 1.0, "gradient_boosting": 1.0, "mlp": 1.0, "random_forest": 1.0},
         "lr_gb": {"logistic_regression": 1.0, "gradient_boosting": 1.0, "mlp": 0.0, "random_forest": 0.0},
@@ -75,6 +77,7 @@ def main():
         "lr_only": {"logistic_regression": 1.0, "gradient_boosting": 0.0, "mlp": 0.0, "random_forest": 0.0},
     }
     proposed = weight_map[rec]
+    adopted = {k: float(SUPMT_CONFIG.MODEL_WEIGHTS[k]) for k in weight_map["all4"]}
 
     # Before/after on accepted test cases
     import json
@@ -96,7 +99,7 @@ def main():
         after_rows.append((case["id"], after_wa))
 
     lines = []
-    lines.append("# Proposed Model Weights")
+    lines.append("# Model Weights: Recommendation and Adopted Configuration")
     lines.append("")
     lines.append(f"Recommendation: `{rec}`")
     lines.append("")
@@ -110,25 +113,29 @@ def main():
     lines.append("")
     lines.append(paired.to_string(index=False))
     lines.append("")
-    lines.append("Proposed SUPMT_CONFIG.MODEL_WEIGHTS diff:")
+    lines.append("Adopted SUPMT_CONFIG.MODEL_WEIGHTS:")
     lines.append("")
     lines.append("```python")
     lines.append("MODEL_WEIGHTS = {")
     for k in keys:
-        lines.append(f'    "{k}": {proposed[k]},')
+        lines.append(f'    "{k}": {adopted[k]},')
     lines.append("}")
     lines.append("```")
     lines.append("")
-    lines.append("Before/after on 40 accepted test cases:")
+    lines.append("Current vs recommended weighted average on 40 accepted test cases:")
     lines.append("")
-    lines.append("| Case | Before WA | After WA |")
+    lines.append("| Case | Current WA | Recommended WA |")
     lines.append("|---|---:|---:|")
     for (cid, before), (_, after) in zip(before_rows, after_rows):
         lines.append(f"| {cid} | {before*100:.4f}% | {after*100:.4f}% |")
     lines.append("")
-    lines.append("AWAITING APPROVAL")
+    status = "ADOPTED" if adopted == proposed else "CONFIG_DIFFERS_FROM_RECOMMENDATION"
+    if status == "ADOPTED":
+        lines.append("Current `SUPMT_CONFIG.MODEL_WEIGHTS` matches the recommendation; the two columns are identical.")
+        lines.append("")
+    lines.append(status)
     OUT.write_text("\n".join(lines), encoding="utf-8")
-    print("AWAITING APPROVAL")
+    print(status)
     print("recommendation", rec)
 
 

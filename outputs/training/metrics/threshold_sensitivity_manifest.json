@@ -1,7 +1,7 @@
 {
   "scope": "descriptive development analysis only",
   "selection": "no threshold is selected or recommended from Validation",
-  "primary_threshold": 0.5,
+  "reference_threshold": 0.5,
   "grid": [
     0.001,
     0.0025,

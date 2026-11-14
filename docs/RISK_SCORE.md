@@ -91,7 +91,7 @@ print(result["risk_score"], result["risk_band_label"])
 ```
 
 ## Limitations
-- The score is a relative rank indicator, not an infection probability.
+- The score is a relative rank indicator, not a cancer probability.
 - Scores above about 99.5 are saturated; very high-risk inputs are not distinguishable in display (e.g. 2% and 3% both near 100).
 - The top band corresponds to roughly 1% observed annual risk, about twice the reference average.
 - The function is a smooth approximation of the empirical percentile.

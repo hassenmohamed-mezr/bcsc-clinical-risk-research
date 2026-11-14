@@ -15,7 +15,7 @@
 - Unexpected errors: 0
 - Other failures: 0
 - Technical success rate: 100.00%
-- Test duration: 1.22 seconds
+- Test duration: 1.37 seconds
 
 ## B. Detailed Results
 
@@ -136,6 +136,6 @@ No validation failures were observed.
 
 1. Pipeline correctness: all accepted cases produced finite probabilities from all four models through the existing human-input mapping, RawInputMapper, per-model encoders, and calibrated artifacts.
 2. Input validation: invalid cases were rejected through InputMappingError; unexpected accepts/rejects were 0/0.
-3. Weighted average adherence: recomputed averages matched returned values within tolerance (max difference 0.000e+00); default weights are all 1.0.
+3. Weighted average adherence: recomputed averages matched returned values within tolerance (max difference 0.000e+00); weights are read from SUPMT_CONFIG.MODEL_WEIGHTS (logistic_regression=1.0, gradient_boosting=1.0, mlp=0.0, random_forest=0.0).
 4. Reference ranges: 9 of 40 accepted cases fell outside the approximate reference ranges. These are deviations from rough estimates, not confirmed model errors.
 5. This test cannot establish medical accuracy, clinical calibration, or diagnostic validity. It verifies runtime behavior, validation, output shape/range, and internal consistency only.
