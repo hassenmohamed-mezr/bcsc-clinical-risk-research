@@ -193,6 +193,13 @@ def _load_system() -> dict[str, Any]:
         if not encoder_path.is_absolute():
             encoder_path = PROJECT_ROOT / encoder_path
         if not encoder_path.is_file():
+            # The metadata was written on Windows with an absolute path (e.g. D:\\...\\onehot_pipeline.joblib).
+            # On any other machine fall back to the same file name inside the repo's preprocessing folder.
+            from pathlib import PureWindowsPath
+            alt = CONFIG.PREPROCESSING_DIR / PureWindowsPath(encoder_artifact_raw).name
+            if alt.is_file():
+                encoder_path = alt
+        if not encoder_path.is_file():
             raise SUPMTError(f"{key}: missing preprocessing artifact: {encoder_path}")
 
         expected_encoder_sha = model_meta.get("encoder_sha256")
