@@ -14,11 +14,11 @@ import numpy as np
 from sklearn.base import clone
 from sklearn.calibration import CalibratedClassifierCV
 
-from src.config import N_JOBS, RANDOM_STATE
-from src.preprocessing.pipeline import load_pipeline
-from src.training import config
-from src.training.cv import WeightedStratifiedKFold
-from src.training.pipeline import (
+from bcsc_risk.config import N_JOBS, RANDOM_STATE
+from bcsc_risk.features.encoders import load_pipeline
+from bcsc_risk.training import config
+from bcsc_risk.training.cv import WeightedStratifiedKFold
+from bcsc_risk.training.artifacts import (
     SampleWeightPipeline,
     load_model_artifact,
     save_model_artifact,

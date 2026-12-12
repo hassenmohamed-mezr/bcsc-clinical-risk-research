@@ -13,3 +13,9 @@ data/01_raw/risk.csv
 data/01_raw/risk.txt
 
 # Add any other original source dataset files here
+
+# Local tooling
+*.bundle
+.pytest_cache/
+*.egg-info/
+build/

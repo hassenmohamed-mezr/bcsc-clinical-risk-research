@@ -18,8 +18,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.data.load_splits import FEATURES, TARGET, WEIGHT, load_split
-from src.preprocessing.pipeline import (
+from bcsc_risk.data.load import FEATURES, TARGET, WEIGHT, load_split
+from bcsc_risk.features.encoders import (
     FAMILIES,
     NOMINAL_FEATURES,
     ORDINAL_CODES,
@@ -32,7 +32,7 @@ from src.preprocessing.pipeline import (
     save_pipeline,
     transform_features,
 )
-from src.preprocessing.raw_input_mapping import (
+from bcsc_risk.features.mapping import (
     CHOICES,
     UNKNOWN_BCSC_CODE,
     UNKNOWN_INPUT,
@@ -376,7 +376,7 @@ class TestModelPreprocessing(unittest.TestCase):
 class TestHumanInputMapping(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        from src.preprocessing.pipeline import load_pipeline
+        from bcsc_risk.features.encoders import load_pipeline
 
         cls.mapper = RawInputMapper()
         cls.onehot = load_pipeline("models/preprocessing/onehot_pipeline.joblib")
@@ -702,7 +702,7 @@ class TestHumanInputMapping(unittest.TestCase):
             "last_mammogram_result": "negative",
         }
         interface = human_to_interface_frame(patient)
-        from src.preprocessing.pipeline import encode_user_inputs
+        from bcsc_risk.features.encoders import encode_user_inputs
 
         expected = encode_user_inputs(self.mapper, self.onehot, interface)
         actual = encode_human_inputs(patient, self.mapper, self.onehot)

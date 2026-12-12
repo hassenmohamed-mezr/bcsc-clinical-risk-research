@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bcsc-risk"
+version = "2.0.0"
+description = "One-year breast-cancer risk from clinical risk factors (BCSC dataset), with an HTTP service for HIMDAL."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12"
+# Same pins as requirements.txt: the saved models are scikit-learn 1.9.1 pickles.
+dependencies = [
+    "joblib==1.6.0",
+    "numpy==2.5.4",
+    "pandas==3.1.0",
+    "scipy==1.18.1",
+    "scikit-learn==1.9.1",
+]
+
+[project.optional-dependencies]
+api = ["fastapi==0.165.0", "uvicorn==0.55.0", "pydantic==2.14.4"]
+train = ["matplotlib==3.11.2", "seaborn==0.13.2"]
+dev = ["httpx", "pytest"]
+
+[tool.setuptools.packages.find]
+include = ["bcsc_risk*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

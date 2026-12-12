@@ -9,7 +9,7 @@ import unittest
 
 import numpy as np
 
-from src.training import train_models as tm
+from bcsc_risk.training import train as tm
 
 
 class CandidateGridTests(unittest.TestCase):

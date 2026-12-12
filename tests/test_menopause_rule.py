@@ -10,9 +10,9 @@ from __future__ import annotations
 import unittest
 
 
-import SUPMT
-from src.data.load_splits import load_split
-from src.preprocessing.raw_input_mapping import (
+from bcsc_risk.inference import predictor as SUPMT
+from bcsc_risk.data.load import load_split
+from bcsc_risk.features.mapping import (
     RawInputMapper,
     human_to_interface_record,
     input_warnings,
@@ -79,7 +79,7 @@ class TestMenopauseRule(unittest.TestCase):
 
     def test_hrt_still_requires_explicit_postmenopausal(self):
         # Unchanged validation: menopause details need is_postmenopausal=True.
-        from src.preprocessing.raw_input_mapping import InputMappingError
+        from bcsc_risk.features.mapping import InputMappingError
 
         with self.assertRaises(InputMappingError):
             human_to_interface_record(patient(age=62, is_postmenopausal=False, currently_on_hrt=True))

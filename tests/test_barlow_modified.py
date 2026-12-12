@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE.parent.parent) not in sys.path:
     sys.path.insert(0, str(HERE.parent.parent))
 
-from outputs.experiments.barlow_2006_modified import barlow_common as bc
+from experiments.barlow_2006_modified import barlow_common as bc
 
 
 def _synthetic(n: int = 40, seed: int = 7) -> pd.DataFrame:
@@ -136,7 +136,7 @@ class BarlowDataTests(unittest.TestCase):
     def test_no_test_split_reference_in_experiment_code(self) -> None:
         root = Path(__file__).resolve().parent.parent
         for name in ("train_evaluate.py", "barlow_common.py"):
-            source = (root / "outputs" / "experiments" / "barlow_2006_modified"
+            source = (root / "experiments" / "barlow_2006_modified"
                       / name).read_text(encoding="utf-8")
             lowered = source.lower()
             # No code path may open a test split.

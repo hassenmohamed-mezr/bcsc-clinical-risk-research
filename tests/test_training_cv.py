@@ -17,8 +17,8 @@ from sklearn.metrics import (
 )
 from sklearn.preprocessing import StandardScaler
 
-from src.training import cv
-from src.training.pipeline import SampleWeightPipeline
+from bcsc_risk.training import cv
+from bcsc_risk.training.artifacts import SampleWeightPipeline
 
 
 class WeightedFoldTests(unittest.TestCase):

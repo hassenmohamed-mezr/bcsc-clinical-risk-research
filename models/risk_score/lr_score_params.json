@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-11-30T05:18:33.369840+00:00",
+  "function": "log-normal CDF of LR probability",
+  "source_csv": "outputs/training/predictions/val_predictions_all.csv",
+  "source_sha256": "2d0da9e3191c5ecff2a069e0f5d52aaf7809536eeedff8441e2d22aa0b0b5b92",
+  "population": "validation split, out-of-sample predictions, count-weighted",
+  "n_rows": 28316,
+  "weight_sum": 269271.0,
+  "weighted_prevalence": 0.004883555971493403,
+  "weighted_median_probability": 0.004449594181718662,
+  "logistic_regression": {
+    "mu": -5.4080596412098485,
+    "sigma": 0.4751694327986758
+  },
+  "gradient_boosting": {
+    "mu": -5.4164485752174585,
+    "sigma": 0.4924952163010074
+  },
+  "gb_gap_threshold": 17.830800262530364
+}
