@@ -10,11 +10,11 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 # Which model family serves logistic_regression / gradient_boosting / weighted_average.
-#   v1: the original calibrated models in models/trained (default).
-#   v2: per-exam CV, log-loss selection, LR + HistGradientBoosting in models/v2.
-# Set BCSC_MODEL_VERSION=v2 before starting the process to switch; unset to roll back.
+#   v2: per-exam CV, log-loss selection, LR + HistGradientBoosting in models/v2 (default).
+#   v1: the original calibrated models in models/trained.
+# Set BCSC_MODEL_VERSION=v1 before starting the process to roll back.
 # MLP and random forest always come from v1 (weight 0, kept for the response contract).
-MODEL_FAMILY = os.environ.get("BCSC_MODEL_VERSION", "v1").strip().lower()
+MODEL_FAMILY = os.environ.get("BCSC_MODEL_VERSION", "v2").strip().lower()
 if MODEL_FAMILY not in ("v1", "v2"):
     raise ValueError(f"BCSC_MODEL_VERSION must be 'v1' or 'v2', got {MODEL_FAMILY!r}")
 

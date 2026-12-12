@@ -14,7 +14,7 @@ served over HTTP as the clinical tool of [HIMDAL](https://github.com/hassenmoham
 | Input | 11 clinical fields (age, BMI, parity, menopause, HRT, family history, breast density, prior procedure, last mammogram) |
 | Output | Probability of a breast-cancer diagnosis within one year of a screening mammogram |
 | Model | Average of a calibrated logistic regression and a calibrated gradient-boosting model |
-| Versions | v1 (default) and v2 (`BCSC_MODEL_VERSION=v2`), same response shape |
+| Versions | v2 (default) and v1 (`BCSC_MODEL_VERSION=v1`, rollback), same response shape |
 | Held-out test (597,859 exams) | ROC-AUC v1 **0.644**, v2 **0.645**; calibration slope 0.97, observed/expected 0.98–0.99 |
 | Reference | Barlow et al. 2006 reported c-statistics of 0.631 (pre-) and 0.624 (postmenopausal) on the same data |
 
@@ -36,8 +36,8 @@ curl -X POST http://127.0.0.1:8001/api/risk/predict \
 ```
 
 ```json
-{"logistic_regression": 0.0071, "gradient_boosting": 0.0066, "mlp": 0.0050, "random_forest": 0.0053,
- "weighted_average": 0.0069, "model_version": "bcsc-v1-lr-gb-2026-11-04",
+{"logistic_regression": 0.0070, "gradient_boosting": 0.0057, "mlp": 0.0050, "random_forest": 0.0053,
+ "weighted_average": 0.0064, "model_version": "bcsc-v2-lr-hgb-2026-12-12",
  "warnings": [{"code": "many_unknown_fields", "message": "7 of 11 inputs are unknown; the estimate leans on age."}]}
 ```
 
@@ -47,7 +47,7 @@ From Python:
 from bcsc_risk.inference.predictor import predict_patient
 
 result = predict_patient({"age": 62, "breast_density": "extremely dense"}, verbose=False)
-print(f"{result['weighted_average']:.2%}")   # 0.74%
+print(f"{result['weighted_average']:.2%}")   # 0.65%
 ```
 
 Every field except `age` may be omitted or `null` (unknown). The full contract,
@@ -64,9 +64,9 @@ the accepted values and the warning codes are in [docs/API.md](docs/API.md).
    combinations and reports how inputs were interpreted (`warnings`).
 2. **Encoding** applies encoders fitted on the training split only.
 3. **Prediction** runs four sigmoid-calibrated models; the served risk is the
-   weighted average set in `bcsc_risk/inference/settings.py`. With
-   `BCSC_MODEL_VERSION=v2`, the two served models come from `models/v2/`
-   (per-exam cross-validation, HistGradientBoosting); see [docs/MODEL.md](docs/MODEL.md).
+   weighted average set in `bcsc_risk/inference/settings.py`. By default the two
+   served models are v2 from `models/v2/` (per-exam cross-validation,
+   HistGradientBoosting); `BCSC_MODEL_VERSION=v1` restores v1. See [docs/MODEL.md](docs/MODEL.md).
 
 ## Repository layout
 

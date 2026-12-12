@@ -13,13 +13,13 @@ variable `BCSC_MODEL_VERSION` chooses which one fills `logistic_regression`,
 
 | Family | Default | Models | Selected by |
 |---|---|---|---|
-| **v1** `bcsc-v1-lr-gb-2026-11-04` | yes | LR + scikit-learn GradientBoosting, calibrated | row-level CV, PR-AUC |
-| **v2** `bcsc-v2-lr-hgb-2026-12-12` | `BCSC_MODEL_VERSION=v2` | LR + HistGradientBoosting, Platt-calibrated | per-exam CV, log-loss |
+| **v2** `bcsc-v2-lr-hgb-2026-12-12` | yes | LR + HistGradientBoosting, Platt-calibrated | per-exam CV, log-loss |
+| **v1** `bcsc-v1-lr-gb-2026-11-04` | `BCSC_MODEL_VERSION=v1` | LR + scikit-learn GradientBoosting, calibrated | row-level CV, PR-AUC |
 
 The MLP and random forest always come from v1, with weight 0, and are returned
 only for compatibility; HIMDAL does not display them.
 
-## v2 (recommended)
+## v2 (default)
 
 Built by `python -m bcsc_risk.training.v2` on `train_full` (1,795,139 exams,
 8,767 cancers) with five folds that split exams, not aggregated rows.
@@ -48,7 +48,7 @@ The AUC gain is small but consistent: +0.0019 (95% bootstrap CI +0.0007 to
 +0.0031), and v2 is ahead in every subgroup checked (pre/postmenopausal, three
 age bands, dense breasts; `outputs/v2/test_comparison.csv`).
 
-## v1 (default)
+## v1 (rollback)
 
 | Model | Encoder | Selected parameters |
 |---|---|---|

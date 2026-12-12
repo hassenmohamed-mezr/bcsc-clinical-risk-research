@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.0 — 2026-12-12 · v2 becomes the default
+
+- `BCSC_MODEL_VERSION` now defaults to `v2`; `v1` remains available for rollback.
+- HIMDAL sample patient: 0.007211 (was 0.006983 with v1).
+- New fixture `tests/fixtures/golden_cases_v2.json` locks the default outputs;
+  `tests/conftest.py` keeps the v1 locks running under v1.
+
 ## 2.1.0 — 2026-12-12 · Model family v2
 
 v1 stays the default and is unchanged (all v1 tests pass).

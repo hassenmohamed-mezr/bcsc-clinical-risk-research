@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -96,6 +97,26 @@ class TestV2Artifacts(unittest.TestCase):
             self.assertAlmostEqual(
                 out["weighted_average"], (out["logistic_regression"] + out["gradient_boosting"]) / 2, places=12
             )
+
+
+    def test_default_is_v2_and_matches_golden(self):
+        """With BCSC_MODEL_VERSION unset the service runs v2 and reproduces its golden outputs."""
+        golden_path = ROOT / "tests" / "fixtures" / "golden_cases_v2.json"
+        golden = json.loads(golden_path.read_text(encoding="utf-8"))
+        script = (
+            "import json, sys\n"
+            "from bcsc_risk.inference.predictor import predict_patient\n"
+            "cases = json.load(open(sys.argv[1], encoding='utf-8'))['cases']\n"
+            "print(json.dumps([predict_patient(c['patient'], verbose=False) for c in cases]))\n"
+        )
+        env = {k: v for k, v in os.environ.items() if k != "BCSC_MODEL_VERSION"}
+        result = subprocess.run([sys.executable, "-c", script, str(golden_path)], cwd=ROOT, env=env,
+                                capture_output=True, text=True, check=True)
+        for case, out in zip(golden["cases"], json.loads(result.stdout)):
+            self.assertEqual(out["model_version"], case["expected"]["model_version"])
+            for key in ("logistic_regression", "gradient_boosting", "mlp", "random_forest", "weighted_average"):
+                self.assertTrue(math.isclose(out[key], case["expected"][key], rel_tol=golden["rel_tolerance"]),
+                                f"{case['id']} {key}: {out[key]} != {case['expected'][key]}")
 
 
 if __name__ == "__main__":

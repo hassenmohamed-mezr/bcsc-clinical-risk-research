@@ -3,8 +3,8 @@
 ## HTTP
 
 Start: `uvicorn api.risk_api:app --host 127.0.0.1 --port 8001` (HIMDAL runs exactly this).
-Set `BCSC_MODEL_VERSION=v2` in the environment first to serve the v2 models
-(see [MODEL.md](MODEL.md)); unset or `v1` serves v1. The response shape is the same.
+It serves the v2 models by default; set `BCSC_MODEL_VERSION=v1` in the
+environment first to serve v1 (see [MODEL.md](MODEL.md)). The response shape is the same.
 
 | Method | Path | Body | Returns |
 |---|---|---|---|

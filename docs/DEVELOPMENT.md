@@ -5,7 +5,7 @@
 ```bash
 python -m venv .venv && . .venv/bin/activate     # Python 3.12+; HIMDAL uses 3.14
 pip install -e ".[api,train,dev]"
-pytest                                            # about 30 s
+pytest                                            # about 30 s; use pytest, not unittest
 ```
 
 Versions are pinned on purpose: the artifacts are scikit-learn 1.9.1 pickles, and
@@ -63,6 +63,10 @@ once every artifact is retrained, the legacy map can go.
 | `test_preprocessing.py`, `test_training_*.py` | mapping, encoders, weighted CV, training configuration |
 | `test_risk_score.py`, `test_structured.py`, `test_sanity.py` | score wrapper and monotonic behaviour |
 | `test_barlow_modified.py` | the replication experiment never reads the test split |
+| `test_v2.py` | per-exam folds, v2 artifact hashes, the v2 default and its ten golden outputs |
+
+`tests/conftest.py` runs the suite with `BCSC_MODEL_VERSION=v1`, because most
+tests lock the v1 artifacts; `test_v2.py` starts its own processes for v2.
 
 Five tests need `tests/fixtures/BCSC_SUPMT_60_test_cases.json` (or the
 `BCSC_CASES_PATH` variable) and are skipped without it. `scripts/run_case_suite.py`
@@ -84,15 +88,16 @@ so editing that file rebuilds the environment on every HIMDAL machine; API-only
 dependencies belong in `requirements-api.txt`. Before updating the pin, run
 `python scripts/smoke_test.py` in HIMDAL against the running system.
 
-## Switching HIMDAL to v2
+## Model family in HIMDAL
 
-1. Set `BCSC_MODEL_VERSION=v2` in the environment that runs `start.bat`
-   (PowerShell: `$env:BCSC_MODEL_VERSION = "v2"`; permanently: `setx BCSC_MODEL_VERSION v2`
-   and open a new terminal). HIMDAL's launcher passes the shell environment, not
-   its `.env`, to the clinical service. Restart and check `model_version` in a response.
-2. The sample patient changes from 0.006983 (v1) to 0.007211 (v2), so re-record
-   the smoke-test baseline: `py scripts\smoke_test.py --record`.
-3. Rollback: remove the variable and restart; the v1 artifacts are untouched.
+v2 is the default; HIMDAL needs no setting. HIMDAL's smoke-test baseline for the
+sample patient is 0.007211 (v2; v1 gives 0.006983).
+
+Rollback to v1: set `BCSC_MODEL_VERSION=v1` in the environment that runs
+`start.bat` (PowerShell: `$env:BCSC_MODEL_VERSION = "v1"`; permanently:
+`setx BCSC_MODEL_VERSION v1` and open a new terminal), restart, and re-record the
+baseline with `py scripts\smoke_test.py --record`. HIMDAL's launcher passes the
+shell environment, not its `.env`, to the clinical service.
 
 ## Next
 
