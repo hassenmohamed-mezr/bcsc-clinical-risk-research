@@ -1,150 +1,112 @@
-# BCSC Risk Estimation
+# BCSC Clinical Risk
 
-## Project Overview
+One-year breast-cancer risk from routine clinical risk factors, trained on the
+[Breast Cancer Surveillance Consortium (BCSC) risk-factor dataset](https://www.bcsc-research.org/datasets/rfdataset/dataset),
+served over HTTP as the clinical tool of [HIMDAL](https://github.com/hassenmohamed-mezr/heimdall_it_all).
 
-BCSC Risk Estimation is a research and engineering repository for analyzing the
-Breast Cancer Surveillance Consortium (BCSC) risk estimation dataset and building
-a reproducible preprocessing, training, evaluation, and inference pipeline for
-breast cancer risk estimation.
+> **Research prototype.** Not a medical device, not clinically validated, and not
+> a substitute for clinical judgement. Use synthetic or de-identified data only.
 
-The repository contains data conversion, exploratory analysis, weighted data
-splitting, leakage-safe preprocessing, model training/configuration, calibration,
-evaluation, a Modified Barlow Architecture experiment, and a final inference
-system (`SUPMT.py`).
+## At a glance
 
-This is a research / proof-of-concept project. It is not a diagnostic system and
-does not replace professional medical judgment.
+| | |
+|---|---|
+| Input | 11 clinical fields (age, BMI, parity, menopause, HRT, family history, breast density, prior procedure, last mammogram) |
+| Output | Probability of a breast-cancer diagnosis within one year of a screening mammogram |
+| Model | Average of a calibrated logistic regression and a calibrated gradient-boosting model |
+| Held-out test (597,859 exams) | ROC-AUC **0.644**, calibration slope 0.97, observed/expected 0.99 |
+| Reference | Barlow et al. 2006 reported c-statistics of 0.631 (pre-) and 0.624 (postmenopausal) on the same data |
 
-## Current Implementation Status
+Discrimination is modest by nature: ten coarse risk factors rank women only
+weakly, while the probabilities are well calibrated. See [docs/MODEL.md](docs/MODEL.md).
 
-Implemented and verified in the repository:
-
-- TXT-to-CSV conversion and basic validation (`src/data/risk_to_csv.py`)
-- Weighted train/validation/test split creation and loading
-- Leakage audit and missing-value policy documentation
-- Two-stage preprocessing:
-  - interface-to-BCSC raw input mapping
-  - model-specific encoders (`onehot`, `ordinal_tree`)
-- Training configuration for four models
-- Weighted cross-validation utilities
-- Four trained and calibrated models
-- Modified Barlow Architecture experiment
-- One-time frozen Test evaluation artifacts
-- Final inference system (`SUPMT.py`, `SUPMT_CONFIG.py`)
-- Automated inference test tool (`test_SUPMT_inference.py`)
-- HTTP service used by HIMDAL (`api/risk_api.py`, `POST /api/risk/predict`)
-- Contract tests that pin the API keys and ten golden predictions (`tests/test_contract.py`)
-
-Not implemented / not in repository:
-
-- Clinical deployment workflow
-- Prospective validation
-- External dataset validation
-- Real-time data ingestion
-
-## High-Level Architecture
-
-```mermaid
-flowchart LR
-    A[BCSC raw risk.txt] --> B[risk_to_csv.py]
-    B --> C[Filtered CSV]
-    C --> D[split_original.py / split_validation.py]
-    D --> E[train.csv / val.csv / test.csv]
-    E --> F[load_splits.py]
-    F --> G[fit_preprocessing.py]
-    G --> H[raw_input_mapping.json + encoder pipelines]
-    F --> I[src/training/train_models.py]
-    H --> I
-    I --> J[Calibrated model artifacts]
-    J --> K[SUPMT.py]
-    H --> K
-    L[Human patient input] --> K
-    K --> M[Four model probabilities + weighted average]
-```
-
-## Main Components
-
-| Component | Location | Purpose |
-|---|---|---|
-| Data conversion | `src/data/risk_to_csv.py` | Converts `risk.txt` to CSV with validation |
-| Split loader | `src/data/load_splits.py` | Defines `FEATURES`, `TARGET`, `WEIGHT`, loads splits |
-| Split creation | `src/preprocessing/split_original.py`, `split_validation.py` | Creates train/test and train/val splits |
-| Raw input mapping | `src/preprocessing/raw_input_mapping.py` | Maps interface codes and human input to BCSC codes |
-| Model preprocessing | `src/preprocessing/pipeline.py` | Builds, fits, transforms, saves/loads encoders |
-| Artifact fitting | `src/preprocessing/fit_preprocessing.py` | Fits preprocessing artifacts on train only |
-| Training config | `src/training/config.py` | Model specs, encoder mapping, CV/calibration policy |
-| Weighted CV | `src/training/cv.py` | Weighted folds, metrics, probability extraction |
-| Model pipelines | `src/training/pipeline.py` | MLP scaler+model pipeline and artifact helpers |
-| Model training | `src/training/train_models.py` | Training, tuning, calibration, validation evaluation |
-| Threshold analysis | `src/training/threshold_analysis.py` | Threshold sensitivity analysis |
-| Inference | `SUPMT.py`, `SUPMT_CONFIG.py` | Loads artifacts and predicts from human input |
-| Inference tests | `test_SUPMT_inference.py` | 60-case runtime test harness |
-
-## Repository Structure
-
-See [PROJECT_MAP.md](PROJECT_MAP.md) for the detailed repository tree and
-file-by-file map.
-
-## Installation
-
-Model and pipeline dependencies are pinned in `requirements.txt`; the HTTP
-service and its tests add `requirements-api.txt`:
+## Quick start
 
 ```bash
-pip install -r requirements-api.txt
+python -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements-api.txt                  # pinned; the models are scikit-learn 1.9.1 pickles
 uvicorn api.risk_api:app --host 127.0.0.1 --port 8001
 ```
 
-The 60-case test file is looked up by `src/cases_path.py`: `BCSC_CASES_PATH`,
-then `tests/fixtures/BCSC_SUPMT_60_test_cases.json`. Tests that need it are
-skipped when it is absent.
-
-## How to Run
-
 ```bash
-python -m src.data.load_splits
-python -m src.preprocessing.fit_preprocessing
-python -m src.training.config --with-splits
-python -m src.training.cv --with-train
-python SUPMT.py
-python test_SUPMT_inference.py
+curl -X POST http://127.0.0.1:8001/api/risk/predict \
+  -H "Content-Type: application/json" \
+  -d '{"age": 55, "bmi": 27.5, "is_postmenopausal": true, "breast_density": "heterogeneously dense"}'
 ```
 
-## How to Run Tests
-
-```bash
-python -m unittest discover -s tests -v
-python test_SUPMT_inference.py
+```json
+{"logistic_regression": 0.0071, "gradient_boosting": 0.0066, "mlp": 0.0050, "random_forest": 0.0053,
+ "weighted_average": 0.0069, "model_version": "bcsc-v1-lr-gb-2026-11-04",
+ "warnings": [{"code": "many_unknown_fields", "message": "7 of 11 inputs are unknown; the estimate leans on age."}]}
 ```
 
-## Important Configuration
+From Python:
 
-- Feature order: `agegrp, bmi, agefirst, menopaus, surgmeno, hrt, nrelbc, density, brstproc, lastmamm`
-- Target: `cancer`
-- Weight: `count` (frequency weight, never a feature)
-- Random state: `42`
-- Inference weights: `SUPMT_CONFIG.py` (`MODEL_WEIGHTS`; currently LR=1.0, GB=1.0, MLP=0.0, RF=0.0)
+```python
+from bcsc_risk.inference.predictor import predict_patient
 
-## Documentation Index
+result = predict_patient({"age": 62, "breast_density": "extremely dense"}, verbose=False)
+print(f"{result['weighted_average']:.2%}")   # 0.74%
+```
 
-- [PROJECT_MAP.md](PROJECT_MAP.md)
-- [ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- [DATA_DOCUMENTATION.md](docs/DATA_DOCUMENTATION.md)
-- [MODELS.md](docs/MODELS.md)
-- [INFERENCE.md](docs/INFERENCE.md)
-- [TESTING.md](docs/TESTING.md)
-- [EXPERIMENTS_AND_RESULTS.md](docs/EXPERIMENTS_AND_RESULTS.md)
-- [DEVELOPMENT_GUIDE.md](docs/DEVELOPMENT_GUIDE.md)
-- [LIMITATIONS_AND_ROADMAP.md](docs/LIMITATIONS_AND_ROADMAP.md)
-- [DOCUMENTATION_AUDIT.md](docs/DOCUMENTATION_AUDIT.md)
-- [EVALUATION_ADDENDUM.md](docs/EVALUATION_ADDENDUM.md)
-- [RISK_SCORE.md](docs/RISK_SCORE.md)
+Every field except `age` may be omitted or `null` (unknown). The full contract,
+the accepted values and the warning codes are in [docs/API.md](docs/API.md).
 
-## Known Limitations
+## How it works
 
-- Research/proof-of-concept scope; not clinically validated.
-- `surgmeno` and `hrt` code 9 combines Unknown and Not Applicable.
-- Test split was used only for one authorized final evaluation.
-- Some historical reports describe earlier project states.
+```
+11 human fields ──► features.mapping ──► BCSC codes ──► features.encoders ──► calibrated models ──► weighted average
+ (validated)         (age ≥ 55 → postmenopausal)        (one-hot / ordinal)    (LR, GB; MLP, RF weight 0)
+```
 
-See [LIMITATIONS_AND_ROADMAP.md](LIMITATIONS_AND_ROADMAP.md).
+1. **Mapping** turns human answers into BCSC category codes, rejects invalid
+   combinations and reports how inputs were interpreted (`warnings`).
+2. **Encoding** applies encoders fitted on the training split only.
+3. **Prediction** runs four sigmoid-calibrated models; the served risk is the
+   weighted average set in `bcsc_risk/inference/settings.py`.
+
+## Repository layout
+
+```
+bcsc_risk/            the package
+  data/               raw → CSV conversion, train/val/test splits, split loader
+  features/           human-input mapping, encoders, encoder fitting
+  training/           configuration, weighted cross-validation, training, thresholds
+  evaluation/         bootstrap CIs, ensemble-weight review, risk-score bands
+  inference/          predictor, settings, relative risk score, structured output
+  serving/            FastAPI service
+models/               trained artifacts (joblib + metadata with SHA-256)
+data/                 BCSC splits (raw file not redistributed, see docs/DATA.md)
+outputs/              metrics, predictions and plots produced by the pipeline
+experiments/          Barlow 2006 two-model replication
+apps/                 Tkinter desktop GUIs
+scripts/              case-suite and input-scan harnesses
+tests/                unit, contract, behaviour-lock and regression tests
+api/risk_api.py, SUPMT.py   compatibility entry points (used by HIMDAL)
+```
+
+## Documentation
+
+| Document | Covers |
+|---|---|
+| [docs/DATA.md](docs/DATA.md) | Dataset, variables and codes, splits, known caveats |
+| [docs/MODEL.md](docs/MODEL.md) | Training, calibration, results, limitations (model card) |
+| [docs/API.md](docs/API.md) | HTTP and Python contract, input values, warnings, errors |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Setup, pipeline commands, tests, artifacts, conventions |
+| [CHANGELOG.md](CHANGELOG.md) | What changed between versions |
+
+## Testing
+
+```bash
+pip install -e ".[api,dev]"
+pytest
+```
+
+The suite pins the API contract, ten golden predictions and 200 regression
+patients, so any refactor that changes an output fails.
+
+## Credits and licence
+
+Data: Breast Cancer Surveillance Consortium; cite Barlow WE et al.,
+*J Natl Cancer Inst* 2006;98(17):1204–14 and acknowledge the BCSC funding source
+as their terms require. Code: Apache-2.0 (see [LICENSE](LICENSE)).
