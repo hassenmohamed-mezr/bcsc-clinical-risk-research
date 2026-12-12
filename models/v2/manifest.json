@@ -1,0 +1,70 @@
+{
+  "model_version": "bcsc-v2-lr-hgb-2026-12-12",
+  "created_utc": "2026-12-12T17:11:53+00:00",
+  "training_data": "data/04_splits/train_full.csv (Barlow training rows; test split not used)",
+  "cv": "5 per-exam folds, seed 42, selection by weighted log-loss",
+  "features": [
+    "agegrp",
+    "bmi",
+    "agefirst",
+    "menopaus",
+    "surgmeno",
+    "hrt",
+    "nrelbc",
+    "density",
+    "brstproc",
+    "lastmamm"
+  ],
+  "models": {
+    "logistic_regression": {
+      "file": "models/v2/logistic_regression.joblib",
+      "sha256": "a1c89ecc21d1407eddec10c977d3e9fb5ab993ce8108f7fe8d8b7f37cece0c54",
+      "estimator": "LogisticRegression (one-hot)",
+      "params": {
+        "C": 1.0
+      },
+      "platt": {
+        "a": 0.9663844206561248,
+        "b": -0.17781508656714454
+      },
+      "cv": {
+        "roc_auc": 0.633535317693026,
+        "log_loss": 0.03031184163613935,
+        "log_loss_skill": 0.017836602437372395,
+        "brier": 0.0048543567027383265
+      }
+    },
+    "gradient_boosting": {
+      "file": "models/v2/gradient_boosting.joblib",
+      "sha256": "5c5a2275b4a64bad3433f2949fb5ac38e61d21d1f016d224934f5497a3af31a1",
+      "estimator": "HistGradientBoostingClassifier (categorical)",
+      "params": {
+        "learning_rate": 0.03,
+        "max_iter": 600,
+        "max_leaf_nodes": 6,
+        "min_samples_leaf": 5000
+      },
+      "platt": {
+        "a": 0.9654874671394387,
+        "b": -0.17662234926382947
+      },
+      "cv": {
+        "roc_auc": 0.6401350993218193,
+        "log_loss": 0.030256516723617028,
+        "log_loss_skill": 0.019629238619134237,
+        "brier": 0.004853930839804088
+      }
+    }
+  },
+  "served": {
+    "weighted_average": "mean of logistic_regression and gradient_boosting",
+    "cv": {
+      "roc_auc": 0.6389708056359342,
+      "log_loss": 0.030266787022834196,
+      "log_loss_skill": 0.019296460687189265,
+      "brier": 0.004853931194040811,
+      "calibration_slope": 0.9664794027837201,
+      "observed_over_expected": 0.9979297060941502
+    }
+  }
+}

@@ -258,7 +258,18 @@ def _load_system() -> dict[str, Any]:
     else:
         preprocessing_meta = {}
 
+    v2_system = None
+    if CONFIG.MODEL_FAMILY == "v2":
+        from bcsc_risk.inference import v2 as v2_family
+
+        try:
+            v2_system = v2_family.load(CONFIG.V2_DIR)
+        except Exception as exc:  # noqa: BLE001
+            raise SUPMTError(f"could not load v2 models: {exc}") from exc
+
     _SYSTEM = {
+        "v2": v2_system,
+        "model_version": v2_system["version"] if v2_system else CONFIG.MODEL_VERSION,
         "mapper": mapper,
         "models": models,
         "pipelines": pipelines,
@@ -329,6 +340,16 @@ def predict_patient(patient: Mapping[str, Any], *, verbose: bool = True) -> dict
             raise SUPMTError(f"{key}: model returned an invalid probability: {value}")
         predictions[key] = value
 
+    if system["v2"] is not None:
+        # v2 replaces the two served models; MLP and RF stay v1 (weight 0).
+        from bcsc_risk.inference import v2 as v2_family
+
+        try:
+            codes = mapper.transform_frame(interface_frame)
+            predictions.update(v2_family.predict(system["v2"], codes))
+        except Exception as exc:  # noqa: BLE001
+            raise SUPMTError(f"v2 prediction failed: {exc}") from exc
+
     weights = system["weights"]
     weighted_numerator = sum(predictions[key] * weights[key] for key in MODEL_ORDER)
     weighted_denominator = sum(weights[key] for key in MODEL_ORDER)
@@ -350,7 +371,7 @@ def predict_patient(patient: Mapping[str, Any], *, verbose: bool = True) -> dict
         "mlp": predictions["mlp"],
         "random_forest": predictions["random_forest"],
         "weighted_average": weighted_average,
-        "model_version": CONFIG.MODEL_VERSION,
+        "model_version": system["model_version"],
         "warnings": input_warnings(normalized),
     }
 

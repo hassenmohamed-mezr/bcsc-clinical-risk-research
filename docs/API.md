@@ -3,6 +3,8 @@
 ## HTTP
 
 Start: `uvicorn api.risk_api:app --host 127.0.0.1 --port 8001` (HIMDAL runs exactly this).
+Set `BCSC_MODEL_VERSION=v2` in the environment first to serve the v2 models
+(see [MODEL.md](MODEL.md)); unset or `v1` serves v1. The response shape is the same.
 
 | Method | Path | Body | Returns |
 |---|---|---|---|
@@ -35,7 +37,7 @@ Fields not listed here are rejected.
 | `weighted_average` | float 0–1 | the served one-year risk (LR + GB average) |
 | `logistic_regression`, `gradient_boosting` | float 0–1 | the two served models |
 | `mlp`, `random_forest` | float 0–1 | weight 0; kept for compatibility, do not display |
-| `model_version` | string | artifact set, e.g. `bcsc-v1-lr-gb-2026-11-04` |
+| `model_version` | string | artifact set: `bcsc-v1-lr-gb-2026-11-04` or `bcsc-v2-lr-hgb-2026-12-12` |
 | `warnings` | list of `{code, message}` | how the inputs were read; never blocks a result |
 
 **Compatibility rule:** keys are only ever added, never removed or renamed.

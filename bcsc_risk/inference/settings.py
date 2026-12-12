@@ -4,12 +4,23 @@ This file is intentionally separate from bcsc_risk/training/config.py.  It conta
 only runtime/inference settings and must not be used for training or tuning.
 """
 
+import os
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-# Identifies the artifact set behind every prediction; returned by predict_patient.
+# Which model family serves logistic_regression / gradient_boosting / weighted_average.
+#   v1: the original calibrated models in models/trained (default).
+#   v2: per-exam CV, log-loss selection, LR + HistGradientBoosting in models/v2.
+# Set BCSC_MODEL_VERSION=v2 before starting the process to switch; unset to roll back.
+# MLP and random forest always come from v1 (weight 0, kept for the response contract).
+MODEL_FAMILY = os.environ.get("BCSC_MODEL_VERSION", "v1").strip().lower()
+if MODEL_FAMILY not in ("v1", "v2"):
+    raise ValueError(f"BCSC_MODEL_VERSION must be 'v1' or 'v2', got {MODEL_FAMILY!r}")
+
+# Version string of the v1 artifact set; v2 reads its own from models/v2/manifest.json.
 MODEL_VERSION = "bcsc-v1-lr-gb-2026-11-04"
+V2_DIR = PROJECT_ROOT / "models" / "v2"
 
 # Artifact locations.
 MODEL_DIR = PROJECT_ROOT / "models" / "trained"

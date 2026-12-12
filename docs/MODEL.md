@@ -7,8 +7,48 @@ triage, screening decisions or patient care.
 ## What is served
 
 `weighted_average = (LR + GB) / 2`, set by `MODEL_WEIGHTS` in
-`bcsc_risk/inference/settings.py`. The MLP and random forest are still computed
-and returned for compatibility, with weight 0; HIMDAL does not display them.
+`bcsc_risk/inference/settings.py`. Two model families exist; the environment
+variable `BCSC_MODEL_VERSION` chooses which one fills `logistic_regression`,
+`gradient_boosting` and `weighted_average`:
+
+| Family | Default | Models | Selected by |
+|---|---|---|---|
+| **v1** `bcsc-v1-lr-gb-2026-11-04` | yes | LR + scikit-learn GradientBoosting, calibrated | row-level CV, PR-AUC |
+| **v2** `bcsc-v2-lr-hgb-2026-12-12` | `BCSC_MODEL_VERSION=v2` | LR + HistGradientBoosting, Platt-calibrated | per-exam CV, log-loss |
+
+The MLP and random forest always come from v1, with weight 0, and are returned
+only for compatibility; HIMDAL does not display them.
+
+## v2 (recommended)
+
+Built by `python -m bcsc_risk.training.v2` on `train_full` (1,795,139 exams,
+8,767 cancers) with five folds that split exams, not aggregated rows.
+
+| Model | Parameters | CV ROC-AUC | CV log-loss |
+|---|---|---:|---:|
+| Logistic regression, one-hot | C = 1 | 0.6335 | 0.030312 |
+| HistGradientBoosting, categorical | lr 0.03, 600 iterations, 6 leaves, ≥ 5,000 exams per leaf | 0.6401 | 0.030257 |
+| **Served average** | | **0.6390** | 0.030267 |
+
+Gradient boosting alone scores marginally better in CV (difference below the
+fold-to-fold spread); the average is kept so the served definition matches v1.
+Each model is calibrated by a logistic map fitted on its out-of-fold
+predictions (slope ≈ 0.97). Full grid: `outputs/v2/cv_search.csv`.
+
+On the test split, read once after v2 was frozen:
+
+| | v1 | v2 |
+|---|---:|---:|
+| ROC-AUC | 0.6435 | **0.6454** |
+| Log-loss | 0.029814 | **0.029795** |
+| Calibration slope | 0.969 | 0.970 |
+| Observed / expected | 0.987 | 0.982 |
+
+The AUC gain is small but consistent: +0.0019 (95% bootstrap CI +0.0007 to
++0.0031), and v2 is ahead in every subgroup checked (pre/postmenopausal, three
+age bands, dense breasts; `outputs/v2/test_comparison.csv`).
+
+## v1 (default)
 
 | Model | Encoder | Selected parameters |
 |---|---|---|
@@ -43,17 +83,18 @@ Random forest and MLP are weak for a technical reason: `min_samples_leaf`, the
 bootstrap and mini-batches count aggregated rows, not exams, and one row can hold
 7,295 exams. Validation also penalises them (see [DATA.md](DATA.md#known-caveat-the-validation-split)).
 
-A per-exam re-evaluation found the ceiling of these ten features close to 0.64:
-a regularised HistGradientBoosting reached 0.646 on test (CI overlapping the
-served model), interactions added 0.001, and race/ethnicity added nothing.
+With these ten features the ceiling is close to 0.64-0.65: v2 adds 0.002,
+pairwise interactions added 0.001 in CV, and race/ethnicity added nothing.
 Higher accuracy needs new information, most directly the mammography model's
 score.
 
 ## Relative risk score
 
-`bcsc_risk.inference.score` adds a 0–100 rank of the LR probability against the
-validation population (log-normal CDF, parameters in
-`models/risk_score/lr_score_params.json`). It is a rank, not a probability.
+`bcsc_risk.inference.score` adds a 0–100 rank of the LR probability against a
+reference population (log-normal CDF). v1 uses the validation split
+(`models/risk_score/lr_score_params.json`); v2 uses the out-of-fold predictions
+on train_full (`models/v2/lr_score_params.json`). It is a rank, not a probability.
+The band table below is v1.
 
 | Band | Score | Share of exams | Observed rate | × average |
 |---|---|---:|---:|---:|

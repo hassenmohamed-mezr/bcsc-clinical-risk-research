@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-12T17:16:28+00:00",
+  "function": "log-normal CDF of LR probability",
+  "source_csv": "outputs/v2/oof_predictions.csv",
+  "population": "train_full, out-of-fold predictions (5 per-exam folds), count-weighted",
+  "n_rows": 190484,
+  "weight_sum": 1795139.0,
+  "weighted_prevalence": 0.004883744378569014,
+  "weighted_median_probability": 0.004427844344648,
+  "logistic_regression": {
+    "mu": -5.425688567500104,
+    "sigma": 0.4622044732537263
+  },
+  "gradient_boosting": {
+    "mu": -5.450637105933224,
+    "sigma": 0.5394237443390419
+  },
+  "gb_gap_threshold": 22.60091711985774
+}

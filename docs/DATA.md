@@ -60,4 +60,7 @@ land in train while its cancers land in validation: 32.7% of validation cancers
 sit in patterns with no validation negatives, against about 8% for a per-exam
 split. This penalises models that learn pattern-level rates (random forest scores
 0.51 on validation and 0.62 on test) and biases tuning towards simple models.
-Phase 3 replaces it with a per-exam split (binomial thinning of `count`).
+
+v1 was built on these splits. v2 does not use `train.csv`/`val.csv`: it splits
+the exams of `train_full.csv` into folds with a multinomial draw per row
+(`bcsc_risk.data.thinning.per_exam_folds`), which matches a random per-exam split.

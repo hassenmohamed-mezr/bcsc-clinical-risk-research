@@ -16,6 +16,7 @@ from sklearn.metrics import roc_auc_score
 ROOT = Path(__file__).resolve().parents[2]
 PREDICTIONS_CSV = ROOT / "outputs" / "training" / "predictions" / "val_predictions_all.csv"
 PARAMS_JSON = ROOT / "models" / "risk_score" / "lr_score_params.json"
+V2_PARAMS_JSON = ROOT / "models" / "v2" / "lr_score_params.json"
 P_MIN, P_MAX = 1e-9, 1 - 1e-9
 
 
@@ -157,10 +158,17 @@ def fit_parameters(write: bool = True):
     return params
 
 
-def load_parameters():
-    if not PARAMS_JSON.is_file():
-        raise FileNotFoundError(f"missing parameters file: {PARAMS_JSON}")
-    params = json.loads(PARAMS_JSON.read_text(encoding="utf-8"))
+def _active_params_path() -> Path:
+    from bcsc_risk.inference import settings
+
+    return V2_PARAMS_JSON if settings.MODEL_FAMILY == "v2" else PARAMS_JSON
+
+
+def load_parameters(path: Path | None = None):
+    path = Path(path) if path is not None else _active_params_path()
+    if not path.is_file():
+        raise FileNotFoundError(f"missing parameters file: {path}")
+    params = json.loads(path.read_text(encoding="utf-8"))
     lr = params["logistic_regression"]
     gb = params["gradient_boosting"]
     for block in (lr, gb):

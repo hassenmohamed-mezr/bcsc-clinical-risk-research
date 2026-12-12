@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.1.0 — 2026-12-12 · Model family v2
+
+v1 stays the default and is unchanged (all v1 tests pass).
+
+- `BCSC_MODEL_VERSION=v2` serves LR + HistGradientBoosting from `models/v2/`,
+  selected by log-loss on per-exam cross-validation over train_full.
+- Test split, read once after v2 was frozen: ROC-AUC 0.6454 vs 0.6435
+  (+0.0019, 95% CI +0.0007 to +0.0031), log-loss 0.029795 vs 0.029814,
+  calibration unchanged; v2 ahead in every subgroup checked.
+- New: `bcsc_risk.data.thinning` (per-exam folds), `bcsc_risk.training.v2`,
+  `bcsc_risk.inference.v2` (SHA-256-checked loading),
+  `bcsc_risk.evaluation.compare_versions`, `tests/test_v2.py`.
+- The relative risk score uses v2 parameters when v2 is active.
+
 ## 2.0.0 — 2026-12-12 · Package restructure
 
 Predictions are identical to 1.1.0 (checked on 600 random patients, the encoded

@@ -28,6 +28,13 @@ step's files and never touches the test split, except the last one.
 | 8. Uncertainty, weights | `python -m bcsc_risk.evaluation.uncertainty` then `…ensemble_weights` | `outputs/evaluation/` |
 | 9. Score bands | `python -m bcsc_risk.evaluation.risk_bands` | `outputs/risk_score/` |
 
+v2 replaces steps 4–9 with two commands (about 25 minutes on two cores):
+
+| Step | Command | Writes |
+|---|---|---|
+| v2 build | `python -m bcsc_risk.training.v2` then `python -c "from bcsc_risk.training.v2 import write_score_parameters; write_score_parameters()"` | `models/v2/`, `outputs/v2/cv_search.csv`, `oof_predictions.csv` |
+| v1 vs v2 on test | `python -m bcsc_risk.evaluation.compare_versions` | `outputs/v2/test_*.csv` |
+
 Steps 5 and 6 overwrite the served artifacts. Do them on a branch, bump
 `MODEL_VERSION` in `bcsc_risk/inference/settings.py`, and regenerate the test
 fixtures only after deciding the new outputs are intended.
@@ -77,10 +84,19 @@ so editing that file rebuilds the environment on every HIMDAL machine; API-only
 dependencies belong in `requirements-api.txt`. Before updating the pin, run
 `python scripts/smoke_test.py` in HIMDAL against the running system.
 
-## Next (Phase 3)
+## Switching HIMDAL to v2
 
-1. Per-exam train/validation split and folds (binomial thinning of `count`).
-2. Model selection by log-loss; HistGradientBoosting with weight-aware leaf sizes
-   in place of GB, RF and MLP.
-3. Retrain, compare by cross-validation, release as `artifacts v2` behind
-   `MODEL_VERSION`, keep v1 available for rollback.
+1. Set `BCSC_MODEL_VERSION=v2` in the environment that runs `start.bat`
+   (PowerShell: `$env:BCSC_MODEL_VERSION = "v2"`; permanently: `setx BCSC_MODEL_VERSION v2`
+   and open a new terminal). HIMDAL's launcher passes the shell environment, not
+   its `.env`, to the clinical service. Restart and check `model_version` in a response.
+2. The sample patient changes from 0.006983 (v1) to 0.007211 (v2), so re-record
+   the smoke-test baseline: `py scripts\smoke_test.py --record`.
+3. Rollback: remove the variable and restart; the v1 artifacts are untouched.
+
+## Next
+
+- Retire MLP and random forest from the response once every client ignores them,
+  then drop `bcsc_risk/_legacy.py` with the v1 artifacts.
+- Combine the clinical risk with the mammography score; that, not more tuning,
+  is where accuracy can still move.

@@ -14,7 +14,8 @@ served over HTTP as the clinical tool of [HIMDAL](https://github.com/hassenmoham
 | Input | 11 clinical fields (age, BMI, parity, menopause, HRT, family history, breast density, prior procedure, last mammogram) |
 | Output | Probability of a breast-cancer diagnosis within one year of a screening mammogram |
 | Model | Average of a calibrated logistic regression and a calibrated gradient-boosting model |
-| Held-out test (597,859 exams) | ROC-AUC **0.644**, calibration slope 0.97, observed/expected 0.99 |
+| Versions | v1 (default) and v2 (`BCSC_MODEL_VERSION=v2`), same response shape |
+| Held-out test (597,859 exams) | ROC-AUC v1 **0.644**, v2 **0.645**; calibration slope 0.97, observed/expected 0.98–0.99 |
 | Reference | Barlow et al. 2006 reported c-statistics of 0.631 (pre-) and 0.624 (postmenopausal) on the same data |
 
 Discrimination is modest by nature: ten coarse risk factors rank women only
@@ -63,7 +64,9 @@ the accepted values and the warning codes are in [docs/API.md](docs/API.md).
    combinations and reports how inputs were interpreted (`warnings`).
 2. **Encoding** applies encoders fitted on the training split only.
 3. **Prediction** runs four sigmoid-calibrated models; the served risk is the
-   weighted average set in `bcsc_risk/inference/settings.py`.
+   weighted average set in `bcsc_risk/inference/settings.py`. With
+   `BCSC_MODEL_VERSION=v2`, the two served models come from `models/v2/`
+   (per-exam cross-validation, HistGradientBoosting); see [docs/MODEL.md](docs/MODEL.md).
 
 ## Repository layout
 
@@ -71,11 +74,11 @@ the accepted values and the warning codes are in [docs/API.md](docs/API.md).
 bcsc_risk/            the package
   data/               raw → CSV conversion, train/val/test splits, split loader
   features/           human-input mapping, encoders, encoder fitting
-  training/           configuration, weighted cross-validation, training, thresholds
-  evaluation/         bootstrap CIs, ensemble-weight review, risk-score bands
+  training/           v1 training (config, weighted CV, thresholds) and v2.py
+  evaluation/         bootstrap CIs, ensemble weights, score bands, v1 vs v2
   inference/          predictor, settings, relative risk score, structured output
   serving/            FastAPI service
-models/               trained artifacts (joblib + metadata with SHA-256)
+models/               v1 artifacts (trained/, preprocessing/, risk_score/) and v2/, each with SHA-256
 data/                 BCSC splits (raw file not redistributed, see docs/DATA.md)
 outputs/              metrics, predictions and plots produced by the pipeline
 experiments/          Barlow 2006 two-model replication
