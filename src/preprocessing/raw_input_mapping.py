@@ -51,6 +51,13 @@ FEATURES = [
 UNKNOWN_INPUT = 0
 UNKNOWN_BCSC_CODE = 9
 
+# BCSC codebook: menopaus 1 = "postmenopausal or age >= 55".
+POSTMENOPAUSAL_BY_DEFINITION_AGE = 55
+# No training row has menopaus = 1 below this age (agegrp 1-2 = 35-44).
+EARLIEST_POSTMENOPAUSAL_AGE_IN_DATA = 45
+# Same threshold the score wrapper already uses for "many unknown fields".
+MANY_UNKNOWN_FIELDS = 5
+
 # interface code -> BCSC code (documented order; see BCSC codebook)
 CHOICES: dict[str, dict[int, int]] = {
     "agegrp": {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 10: 10},
@@ -289,15 +296,20 @@ def human_to_interface_record(patient: Mapping[str, Any]) -> dict[str, int]:
         agefirst_code = UNKNOWN_INPUT
 
     # is_postmenopausal -> menopaus.
+    # BCSC codebook: menopaus 1 = "postmenopausal or age >= 55". Every training
+    # row with agegrp >= 5 (age >= 55) has menopaus = 1, so age >= 55 is always
+    # coded postmenopausal; any other code there would be outside the training data.
     is_postmenopausal = patient["is_postmenopausal"]
-    if is_postmenopausal is None:
-        menopaus_code = UNKNOWN_INPUT
-    elif isinstance(is_postmenopausal, bool):
-        menopaus_code = 2 if is_postmenopausal else 1
-    else:
+    if is_postmenopausal is not None and not isinstance(is_postmenopausal, bool):
         raise InputMappingError(
             f"is_postmenopausal: expected True/False/None, got {is_postmenopausal!r}"
         )
+    if age >= POSTMENOPAUSAL_BY_DEFINITION_AGE:
+        menopaus_code = 2
+    elif is_postmenopausal is None:
+        menopaus_code = UNKNOWN_INPUT
+    else:
+        menopaus_code = 2 if is_postmenopausal else 1
 
     # menopause_type -> surgmeno (conditional on postmenopausal).
     menopause_type = patient["menopause_type"]
@@ -458,3 +470,39 @@ def encode_human_inputs(patients: Any, mapper: RawInputMapper, pipeline: Any) ->
 
     interface = human_to_interface_frame(patients)
     return encode_user_inputs(mapper, pipeline, interface)
+
+
+def input_warnings(patient: Mapping[str, Any]) -> list[dict[str, str]]:
+    """Non-blocking notes about how an already-valid record was interpreted.
+
+    Call only after :func:`human_to_interface_record` accepted the record. The
+    notes never change the prediction; they tell the caller when an input was
+    overridden by the BCSC definition or falls outside the training data.
+    """
+    warnings_out: list[dict[str, str]] = []
+    age = float(patient["age"])
+    post = patient.get("is_postmenopausal")
+    if age >= POSTMENOPAUSAL_BY_DEFINITION_AGE and post is False:
+        warnings_out.append({
+            "code": "menopause_overridden_by_age",
+            "message": "BCSC codes every woman aged 55 or older as postmenopausal; "
+                       "is_postmenopausal=false was overridden.",
+        })
+    elif age >= POSTMENOPAUSAL_BY_DEFINITION_AGE and post is None:
+        warnings_out.append({
+            "code": "menopause_inferred_from_age",
+            "message": "Menopausal status was not given; BCSC codes age 55 or older as postmenopausal.",
+        })
+    if age < EARLIEST_POSTMENOPAUSAL_AGE_IN_DATA and post is True:
+        warnings_out.append({
+            "code": "out_of_training_distribution",
+            "message": "No postmenopausal woman under 45 exists in the BCSC training data; "
+                       "this estimate is an extrapolation and the models may disagree.",
+        })
+    unknown = sum(1 for field in HUMAN_FIELDS if patient.get(field) is None)
+    if unknown >= MANY_UNKNOWN_FIELDS:
+        warnings_out.append({
+            "code": "many_unknown_fields",
+            "message": f"{unknown} of {len(HUMAN_FIELDS)} inputs are unknown; the estimate leans on age.",
+        })
+    return warnings_out

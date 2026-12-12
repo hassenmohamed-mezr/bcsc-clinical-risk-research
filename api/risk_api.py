@@ -5,6 +5,8 @@ Run from the repository root:
 
 POST /api/risk/predict   JSON with the 11 human-readable fields (any of them may be null)
                          -> {"logistic_regression", "gradient_boosting", "mlp", "random_forest", "weighted_average"}  (probabilities 0..1)
+                            + "model_version" (str) and "warnings" (list of {"code", "message"}): additive keys
+                         weighted_average = SUPMT_CONFIG.MODEL_WEIGHTS (currently LR and GB only)
 GET  /api/health
 Validation errors from the tool come back as HTTP 422 with the tool's own message.
 """
@@ -61,7 +63,7 @@ def health():
 def predict(patient: Patient):
     try:
         with LOCK:
-            return SUPMT.predict_patient(patient.model_dump())
+            return SUPMT.predict_patient(patient.model_dump(), verbose=False)
     except InputMappingError as e:
         raise HTTPException(422, str(e)) from e
     except SUPMT.SUPMTError as e:

@@ -48,8 +48,8 @@
   "n_jobs": 1,
   "fit_seconds": 93.82413819999965,
   "fit_warnings": [],
-  "artifact": "D:\\depi pro\\BCSC_Risk_Estimation\\models\\trained\\random_forest_calibrated.joblib",
+  "artifact": "models/trained/random_forest_calibrated.joblib",
   "artifact_sha256": "6f1cafd80930c77565ad2fa782ca17e472d9dbdfb79ff7cfa61c0f1a43b51985",
-  "encoder_artifact": "D:\\depi pro\\BCSC_Risk_Estimation\\models\\preprocessing\\ordinal_tree_pipeline.joblib",
+  "encoder_artifact": "models/preprocessing/ordinal_tree_pipeline.joblib",
   "encoder_sha256": "a95345c4932be9623d6b6c29f7d3e5b906ded00485488b96dd63ca218962139d"
 }

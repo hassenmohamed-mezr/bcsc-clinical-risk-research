@@ -50,8 +50,8 @@
   "fit_warnings": [
     "The parameter `criterion` is deprecated and will be removed in 1.11. It has no effect. Leave it to its default value to avoid this warning."
   ],
-  "artifact": "D:\\depi pro\\BCSC_Risk_Estimation\\models\\trained\\gradient_boosting_calibrated.joblib",
+  "artifact": "models/trained/gradient_boosting_calibrated.joblib",
   "artifact_sha256": "c7fc2b33b63a494a0fa6131b45764944ee9ed4a956d75c863d5359605e2eeeb5",
-  "encoder_artifact": "D:\\depi pro\\BCSC_Risk_Estimation\\models\\preprocessing\\ordinal_tree_pipeline.joblib",
+  "encoder_artifact": "models/preprocessing/ordinal_tree_pipeline.joblib",
   "encoder_sha256": "a95345c4932be9623d6b6c29f7d3e5b906ded00485488b96dd63ca218962139d"
 }

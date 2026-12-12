@@ -22,9 +22,9 @@ import SUPMT
 from risk_score import score as R
 from risk_score.score import BANDS, probability_to_score, risk_band
 
-CASES_PATH = ROOT / "BCSC_SUPMT_60_test_cases.json"
-if not CASES_PATH.is_file():
-    CASES_PATH = Path(r"C:\Users\marwa\Downloads\BCSC_SUPMT_60_test_cases.json")
+from src.cases_path import cases_path
+
+CASES_PATH = cases_path()
 
 PRED = ROOT / "outputs" / "training" / "predictions" / "val_predictions_all.csv"
 SOFT_REPORT = ROOT / "outputs" / "risk_score" / "soft_checks.csv"

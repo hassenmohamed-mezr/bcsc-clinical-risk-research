@@ -1,0 +1,7 @@
+# HTTP service for api/risk_api.py (HIMDAL installs these itself as launcher extras).
+# Versions reflect the observed development environment (.venv).
+-r requirements.txt
+fastapi==0.165.0
+uvicorn==0.55.0
+pydantic==2.14.4
+httpx  # only for tests/test_contract.py (fastapi.testclient)

@@ -47,6 +47,7 @@ from src.preprocessing.raw_input_mapping import (
     InputMappingError,
     RawInputMapper,
     human_to_interface_frame,
+    input_warnings,
 )
 from src.training.cv import positive_class_probability
 from src.training.pipeline import load_model_artifact
@@ -279,8 +280,14 @@ def _normalize_patient(patient: Mapping[str, Any]) -> dict[str, Any]:
     return {field: patient.get(field, None) for field in HUMAN_FIELDS}
 
 
-def predict_patient(patient: Mapping[str, Any]) -> dict[str, float]:
-    """Validate, map, preprocess, predict, and print the five required probabilities."""
+def predict_patient(patient: Mapping[str, Any], *, verbose: bool = True) -> dict[str, Any]:
+    """Validate, map, preprocess and predict.
+
+    Returns the five probabilities (``logistic_regression``, ``gradient_boosting``,
+    ``mlp``, ``random_forest``, ``weighted_average``) plus two additive keys:
+    ``model_version`` and ``warnings`` (a list of ``{"code", "message"}``).
+    ``verbose=True`` keeps the historical console printout; services pass False.
+    """
     system = get_system()
     normalized = _normalize_patient(patient)
 
@@ -329,12 +336,13 @@ def predict_patient(patient: Mapping[str, Any]) -> dict[str, float]:
         raise SUPMTError("sum of MODEL_WEIGHTS must be greater than zero")
     weighted_average = weighted_numerator / weighted_denominator
 
-    print(f"Logistic Regression: {predictions['logistic_regression'] * 100:.2f}%")
-    print(f"Gradient Boosting: {predictions['gradient_boosting'] * 100:.2f}%")
-    print(f"MLP: {predictions['mlp'] * 100:.2f}%")
-    print(f"Random Forest: {predictions['random_forest'] * 100:.2f}%")
-    print()
-    print(f"Weighted Average: {weighted_average * 100:.2f}%")
+    if verbose:
+        print(f"Logistic Regression: {predictions['logistic_regression'] * 100:.2f}%")
+        print(f"Gradient Boosting: {predictions['gradient_boosting'] * 100:.2f}%")
+        print(f"MLP: {predictions['mlp'] * 100:.2f}%")
+        print(f"Random Forest: {predictions['random_forest'] * 100:.2f}%")
+        print()
+        print(f"Weighted Average: {weighted_average * 100:.2f}%")
 
     return {
         "logistic_regression": predictions["logistic_regression"],
@@ -342,6 +350,8 @@ def predict_patient(patient: Mapping[str, Any]) -> dict[str, float]:
         "mlp": predictions["mlp"],
         "random_forest": predictions["random_forest"],
         "weighted_average": weighted_average,
+        "model_version": CONFIG.MODEL_VERSION,
+        "warnings": input_warnings(normalized),
     }
 
 

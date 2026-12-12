@@ -8,6 +8,9 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 
+# Identifies the artifact set behind every prediction; returned by predict_patient.
+MODEL_VERSION = "bcsc-v1-lr-gb-2026-11-04"
+
 # Artifact locations.
 MODEL_DIR = PROJECT_ROOT / "models" / "trained"
 PREPROCESSING_DIR = PROJECT_ROOT / "models" / "preprocessing"

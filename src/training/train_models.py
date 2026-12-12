@@ -135,9 +135,20 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _relative_to_project(path: Path) -> str:
+    """Store artifact paths relative to the project root (POSIX), never machine-absolute."""
+    from src.data.load_splits import PROJECT_ROOT
+
+    path = Path(path)
+    try:
+        return path.resolve().relative_to(PROJECT_ROOT.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def _artifact_identity(path: Path) -> dict[str, Any]:
     return {
-        "path": str(path),
+        "path": _relative_to_project(path),
         "size_bytes": path.stat().st_size,
         "sha256": _sha256(path),
     }
@@ -1064,9 +1075,9 @@ def main() -> None:
             "n_jobs": N_JOBS,
             "fit_seconds": fit_seconds,
             "fit_warnings": sorted(set(fit_warnings)),
-            "artifact": str(artifact_path),
+            "artifact": _relative_to_project(artifact_path),
             "artifact_sha256": verification["artifact"]["sha256"],
-            "encoder_artifact": str(ENCODERS[MODEL_SPECS[key].encoder].artifact),
+            "encoder_artifact": _relative_to_project(ENCODERS[MODEL_SPECS[key].encoder].artifact),
             "encoder_sha256": _sha256(ENCODERS[MODEL_SPECS[key].encoder].artifact),
         }
         metadata_path = MODELS_DIR / f"{key}_metadata.json"

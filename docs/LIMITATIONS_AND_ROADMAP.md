@@ -6,9 +6,7 @@
 - Low prevalence (~0.49%) complicates metric interpretation.
 - `surgmeno` and `hrt` code 9 combines Unknown and Not Applicable.
 - No true-null contract for future missing values.
-- Dependency versions are not pinned.
 - Test split was used only for one authorized final evaluation.
-- No API/service layer.
 
 ## Known Technical Issues
 
@@ -27,7 +25,6 @@
 
 - Collect and prepare real local data.
 - Improve calibration and threshold analysis.
-- Add service/API layer.
 - Add external validation.
 - Add strict domain validation for BCSC-coded transforms.
 - Add train-data fingerprint to artifacts.

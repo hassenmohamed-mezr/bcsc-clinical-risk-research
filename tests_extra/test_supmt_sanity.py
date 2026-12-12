@@ -18,9 +18,9 @@ if str(ROOT) not in sys.path:
 
 import SUPMT
 
-CASES_PATH = ROOT / "BCSC_SUPMT_60_test_cases.json"
-if not CASES_PATH.is_file():
-    CASES_PATH = Path(r"C:\Users\marwa\Downloads\BCSC_SUPMT_60_test_cases.json")
+from src.cases_path import cases_path
+
+CASES_PATH = cases_path()
 
 OUT_REPORT = ROOT / "outputs" / "evaluation" / "reports" / "monotonic_report.csv"
 
@@ -31,6 +31,7 @@ def load_accepted_cases():
     return [c for c in payload["cases"] if c["expected"]["status"] == "accept"]
 
 
+@unittest.skipUnless(CASES_PATH.is_file(), "60-case fixture not found (tests/fixtures/ or BCSC_CASES_PATH)")
 class TestSupmtSanityHard(unittest.TestCase):
     def test_no_exceptions_and_finite(self):
         cases = load_accepted_cases()

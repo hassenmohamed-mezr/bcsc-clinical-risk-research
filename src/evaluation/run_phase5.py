@@ -81,7 +81,10 @@ def main():
 
     # Before/after on accepted test cases
     import json
-    cases = json.load(open(ROOT / "BCSC_SUPMT_60_test_cases.json" if (ROOT / "BCSC_SUPMT_60_test_cases.json").exists() else Path(r"C:\Users\marwa\Downloads\BCSC_SUPMT_60_test_cases.json"), encoding="utf-8"))["cases"]
+    from src.cases_path import cases_path
+
+    with cases_path().open(encoding="utf-8") as handle:
+        cases = json.load(handle)["cases"]
     accepted = [c for c in cases if c["expected"]["status"] == "accept"]
 
     before_rows = []

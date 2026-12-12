@@ -16,7 +16,9 @@ if str(ROOT) not in sys.path:
 import SUPMT
 import SUPMT_structured
 
-CASES_PATH = ROOT / "BCSC_SUPMT_60_test_cases.json"
+from src.cases_path import cases_path
+
+CASES_PATH = cases_path()
 
 
 def load_accepted():

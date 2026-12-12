@@ -49,6 +49,16 @@ Validation is implemented in `human_to_interface_record()` and rejects:
 - invalid conditional menopause fields
 - invalid boolean fields
 
+Menopausal status follows the BCSC codebook (`menopaus` 1 = "postmenopausal or
+age >= 55"): for age 55 or older the record is always coded postmenopausal,
+whatever `is_postmenopausal` says. The training data has no other code at those
+ages.
+
+`input_warnings()` returns non-blocking notes for a valid record:
+`menopause_overridden_by_age`, `menopause_inferred_from_age`,
+`out_of_training_distribution` (postmenopausal under 45, absent from the data)
+and `many_unknown_fields` (5 or more of the 11 inputs unknown).
+
 Evidence: `src/preprocessing/raw_input_mapping.py`.
 
 ## Mapping and Preprocessing
@@ -74,6 +84,19 @@ weighted_average = sum(predictions[name] * MODEL_WEIGHTS[name]) / sum(MODEL_WEIG
 Weights are validated for finiteness, non-negativity, and positive sum.
 
 ## Final Output
+
+`predict_patient(patient, *, verbose=True)` returns:
+
+| Key | Type | Notes |
+|---|---|---|
+| `logistic_regression`, `gradient_boosting`, `mlp`, `random_forest` | float 0..1 | per-model probability |
+| `weighted_average` | float 0..1 | `MODEL_WEIGHTS` average (LR and GB today) |
+| `model_version` | str | `SUPMT_CONFIG.MODEL_VERSION` |
+| `warnings` | list of `{code, message}` | see Validation |
+
+The first five keys are a contract with HIMDAL (`tests/test_contract.py`); keys
+may be added, never removed. With `verbose=True` (default, for the CLI) it also
+prints:
 
 ```text
 Logistic Regression: XX.XX%

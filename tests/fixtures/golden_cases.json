@@ -1,0 +1,236 @@
+{
+  "description": "Golden outputs captured from SUPMT before Phase-1 refactor (commit 7ca5c2c). Contract: these must not change.",
+  "tolerance": 1e-09,
+  "cases": [
+    {
+      "id": "G01-pre-full",
+      "patient": {
+        "age": 42,
+        "bmi": 27.5,
+        "has_given_birth": true,
+        "age_at_first_birth": 26,
+        "is_postmenopausal": false,
+        "menopause_type": null,
+        "currently_on_hrt": null,
+        "first_degree_relatives_with_breast_cancer": "1",
+        "breast_density": "heterogeneously dense",
+        "prior_breast_procedure": false,
+        "last_mammogram_result": "negative"
+      },
+      "expected": {
+        "logistic_regression": 0.0034452211161438468,
+        "gradient_boosting": 0.0035371535627708316,
+        "mlp": 0.004860305226168352,
+        "random_forest": 0.004661488774244227,
+        "weighted_average": 0.003491187339457339
+      }
+    },
+    {
+      "id": "G02-post-natural-hrt",
+      "patient": {
+        "age": 62,
+        "bmi": 31,
+        "has_given_birth": true,
+        "age_at_first_birth": 31,
+        "is_postmenopausal": true,
+        "menopause_type": "natural",
+        "currently_on_hrt": true,
+        "first_degree_relatives_with_breast_cancer": "2+",
+        "breast_density": "extremely dense",
+        "prior_breast_procedure": true,
+        "last_mammogram_result": "false positive"
+      },
+      "expected": {
+        "logistic_regression": 0.03225992934215106,
+        "gradient_boosting": 0.02669162823713159,
+        "mlp": 0.1910940522895945,
+        "random_forest": 0.005834090468754131,
+        "weighted_average": 0.029475778789641326
+      }
+    },
+    {
+      "id": "G03-post-surgical",
+      "patient": {
+        "age": 70,
+        "bmi": 22,
+        "has_given_birth": false,
+        "age_at_first_birth": null,
+        "is_postmenopausal": true,
+        "menopause_type": "surgical",
+        "currently_on_hrt": false,
+        "first_degree_relatives_with_breast_cancer": "0",
+        "breast_density": "almost entirely fat",
+        "prior_breast_procedure": false,
+        "last_mammogram_result": "negative"
+      },
+      "expected": {
+        "logistic_regression": 0.002684888529708605,
+        "gradient_boosting": 0.002703966407034136,
+        "mlp": 0.00452647031345572,
+        "random_forest": 0.00476347344405484,
+        "weighted_average": 0.0026944274683713704
+      }
+    },
+    {
+      "id": "G04-age-only-young",
+      "patient": {
+        "age": 38,
+        "bmi": null,
+        "has_given_birth": null,
+        "age_at_first_birth": null,
+        "is_postmenopausal": null,
+        "menopause_type": null,
+        "currently_on_hrt": null,
+        "first_degree_relatives_with_breast_cancer": null,
+        "breast_density": null,
+        "prior_breast_procedure": null,
+        "last_mammogram_result": null
+      },
+      "expected": {
+        "logistic_regression": 0.00472835122981789,
+        "gradient_boosting": 0.001550979338960148,
+        "mlp": 0.0038644799064144375,
+        "random_forest": 0.004626981227392171,
+        "weighted_average": 0.003139665284389019
+      }
+    },
+    {
+      "id": "G05-age50-unknowns",
+      "patient": {
+        "age": 50,
+        "bmi": null,
+        "has_given_birth": null,
+        "age_at_first_birth": null,
+        "is_postmenopausal": null,
+        "menopause_type": null,
+        "currently_on_hrt": null,
+        "first_degree_relatives_with_breast_cancer": "0",
+        "breast_density": null,
+        "prior_breast_procedure": null,
+        "last_mammogram_result": null
+      },
+      "expected": {
+        "logistic_regression": 0.004318906659486958,
+        "gradient_boosting": 0.0036845962276138297,
+        "mlp": 0.004046519994813009,
+        "random_forest": 0.004817053822647911,
+        "weighted_average": 0.004001751443550394
+      }
+    },
+    {
+      "id": "G06-peri-48-dense",
+      "patient": {
+        "age": 48,
+        "bmi": 36,
+        "has_given_birth": true,
+        "age_at_first_birth": null,
+        "is_postmenopausal": false,
+        "menopause_type": null,
+        "currently_on_hrt": null,
+        "first_degree_relatives_with_breast_cancer": "0",
+        "breast_density": "scattered fibroglandular",
+        "prior_breast_procedure": true,
+        "last_mammogram_result": "negative"
+      },
+      "expected": {
+        "logistic_regression": 0.0034366092368992214,
+        "gradient_boosting": 0.003950049814187302,
+        "mlp": 0.004276305081754058,
+        "random_forest": 0.004868845971326797,
+        "weighted_average": 0.003693329525543262
+      }
+    },
+    {
+      "id": "G07-post-80",
+      "patient": {
+        "age": 80,
+        "bmi": 24,
+        "has_given_birth": null,
+        "age_at_first_birth": null,
+        "is_postmenopausal": true,
+        "menopause_type": null,
+        "currently_on_hrt": null,
+        "first_degree_relatives_with_breast_cancer": null,
+        "breast_density": "scattered fibroglandular",
+        "prior_breast_procedure": null,
+        "last_mammogram_result": null
+      },
+      "expected": {
+        "logistic_regression": 0.006979166647318114,
+        "gradient_boosting": 0.00717900951100889,
+        "mlp": 0.004221328107231798,
+        "random_forest": 0.0056242784597783,
+        "weighted_average": 0.007079088079163502
+      }
+    },
+    {
+      "id": "G08-post-52",
+      "patient": {
+        "age": 52,
+        "bmi": 29.9,
+        "has_given_birth": true,
+        "age_at_first_birth": 29,
+        "is_postmenopausal": true,
+        "menopause_type": "natural",
+        "currently_on_hrt": false,
+        "first_degree_relatives_with_breast_cancer": "1",
+        "breast_density": "heterogeneously dense",
+        "prior_breast_procedure": null,
+        "last_mammogram_result": null
+      },
+      "expected": {
+        "logistic_regression": 0.007325143708482051,
+        "gradient_boosting": 0.005149099997687053,
+        "mlp": 0.004303410000278967,
+        "random_forest": 0.004810360676407009,
+        "weighted_average": 0.006237121853084552
+      }
+    },
+    {
+      "id": "G09-boundary-35",
+      "patient": {
+        "age": 35,
+        "bmi": 10,
+        "has_given_birth": null,
+        "age_at_first_birth": null,
+        "is_postmenopausal": false,
+        "menopause_type": null,
+        "currently_on_hrt": null,
+        "first_degree_relatives_with_breast_cancer": null,
+        "breast_density": null,
+        "prior_breast_procedure": null,
+        "last_mammogram_result": null
+      },
+      "expected": {
+        "logistic_regression": 0.004704637972071178,
+        "gradient_boosting": 0.001578183678702626,
+        "mlp": 0.004444454319099127,
+        "random_forest": 0.004710306027967656,
+        "weighted_average": 0.003141410825386902
+      }
+    },
+    {
+      "id": "G10-boundary-84",
+      "patient": {
+        "age": 84,
+        "bmi": 45,
+        "has_given_birth": null,
+        "age_at_first_birth": null,
+        "is_postmenopausal": true,
+        "menopause_type": "natural",
+        "currently_on_hrt": false,
+        "first_degree_relatives_with_breast_cancer": "2+",
+        "breast_density": null,
+        "prior_breast_procedure": null,
+        "last_mammogram_result": null
+      },
+      "expected": {
+        "logistic_regression": 0.01928620724354914,
+        "gradient_boosting": 0.02017863035536079,
+        "mlp": 0.010341509369970494,
+        "random_forest": 0.006015418886507958,
+        "weighted_average": 0.019732418799454962
+      }
+    }
+  ]
+}

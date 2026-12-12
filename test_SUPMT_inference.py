@@ -84,14 +84,15 @@ def find_cases_file(cli_path: str | None) -> Path:
         if not path.is_file():
             raise FileNotFoundError(f"cases file not found: {path}")
         return path
-    candidates = [
-        PROJECT_ROOT / "BCSC_SUPMT_60_test_cases.json",
-        Path(r"C:\Users\marwa\Downloads\BCSC_SUPMT_60_test_cases.json"),
-    ]
-    for candidate in candidates:
-        if candidate.is_file():
-            return candidate
-    raise FileNotFoundError("BCSC_SUPMT_60_test_cases.json not found in project or Downloads")
+    from src.cases_path import cases_path
+
+    path = cases_path()
+    if path.is_file():
+        return path
+    raise FileNotFoundError(
+        "BCSC_SUPMT_60_test_cases.json not found: put it in tests/fixtures/ "
+        "or set BCSC_CASES_PATH"
+    )
 
 
 def safe_float(value: Any) -> float | None:

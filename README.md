@@ -32,10 +32,11 @@ Implemented and verified in the repository:
 - One-time frozen Test evaluation artifacts
 - Final inference system (`SUPMT.py`, `SUPMT_CONFIG.py`)
 - Automated inference test tool (`test_SUPMT_inference.py`)
+- HTTP service used by HIMDAL (`api/risk_api.py`, `POST /api/risk/predict`)
+- Contract tests that pin the API keys and ten golden predictions (`tests/test_contract.py`)
 
 Not implemented / not in repository:
 
-- Web/API service
 - Clinical deployment workflow
 - Prospective validation
 - External dataset validation
@@ -86,11 +87,17 @@ file-by-file map.
 
 ## Installation
 
-Dependencies are listed in `requirements.txt` (currently empty by design). The
-observed environment is documented in `PROJECT_MAP.md` and `outputs/` reports.
+Model and pipeline dependencies are pinned in `requirements.txt`; the HTTP
+service and its tests add `requirements-api.txt`:
 
-No verified install steps are provided beyond running Python scripts from the
-repository root.
+```bash
+pip install -r requirements-api.txt
+uvicorn api.risk_api:app --host 127.0.0.1 --port 8001
+```
+
+The 60-case test file is looked up by `src/cases_path.py`: `BCSC_CASES_PATH`,
+then `tests/fixtures/BCSC_SUPMT_60_test_cases.json`. Tests that need it are
+skipped when it is absent.
 
 ## How to Run
 
@@ -138,7 +145,6 @@ python test_SUPMT_inference.py
 - Research/proof-of-concept scope; not clinically validated.
 - `surgmeno` and `hrt` code 9 combines Unknown and Not Applicable.
 - Test split was used only for one authorized final evaluation.
-- Dependency versions are not pinned in `requirements.txt`.
 - Some historical reports describe earlier project states.
 
 See [LIMITATIONS_AND_ROADMAP.md](LIMITATIONS_AND_ROADMAP.md).
