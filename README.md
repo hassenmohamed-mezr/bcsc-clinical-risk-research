@@ -2,7 +2,7 @@
 
 One-year breast-cancer risk from routine clinical risk factors, trained on the
 [Breast Cancer Surveillance Consortium (BCSC) risk-factor dataset](https://www.bcsc-research.org/datasets/rfdataset/dataset),
-served over HTTP as the clinical tool of [HIMDAL](https://github.com/hassenmohamed-mezr/heimdall_it_all).
+served over HTTP as the clinical tool of [Heimdall](https://github.com/hassenmohamed-mezr/heimdall_it_all).
 
 > **Research prototype.** Not a medical device, not clinically validated, and not
 > a substitute for clinical judgement. Use synthetic or de-identified data only.
@@ -85,7 +85,7 @@ experiments/          Barlow 2006 two-model replication
 apps/                 Tkinter desktop GUIs
 scripts/              case-suite and input-scan harnesses
 tests/                unit, contract, behaviour-lock and regression tests
-api/risk_api.py, SUPMT.py   compatibility entry points (used by HIMDAL)
+api/risk_api.py, SUPMT.py   compatibility entry points (used by Heimdall)
 ```
 
 ## Documentation
